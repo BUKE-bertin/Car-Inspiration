@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 import models
 from database import engine
-from routers import users, clients
+from routers import users, clients, auth
 
 
 # Crée les tables une seule fois au démarrage
@@ -12,3 +12,4 @@ app = FastAPI()
 # Inclusion des routeurs
 app.include_router(users.router)
 app.include_router(clients.router)
+app.include_router(auth.router)

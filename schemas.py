@@ -48,7 +48,13 @@ class UtilisateurResponse(BaseModel):
     role: RoleEnum
     id_admin: Optional[str] 
 
-# La classe config est necessaire dans les responses model pour eviter les erreurs
+    class Config:
+        orm_mode = True
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
     class Config:
         orm_mode = True
 

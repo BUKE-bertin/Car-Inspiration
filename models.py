@@ -3,7 +3,7 @@ from sqlalchemy.orm import relationship
 from database import Base
 from datetime import date
 
-
+# Définition des modèles SQLAlchemy pour les tables de la base de données
 class Utilisateur(Base):
     __tablename__ = 'utilisateur'
     

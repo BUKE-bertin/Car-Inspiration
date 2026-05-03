@@ -2,37 +2,54 @@ from fastapi import Depends, HTTPException, status, APIRouter
 import models
 from database import get_db
 import schemas
+from auth import hash_password, get_current_user
 from sqlalchemy.orm import Session
 from typing import List
-
+# Création du routeur pour les utilisateurs
 router = APIRouter(prefix="/api/users", tags=["Users"])
 
 
 
 #Recupérer tous les utilisateurs
 @router.get("", response_model=List[schemas.UtilisateurResponse])
-def get_all_users(db : Session = Depends(get_db)):
+def get_all_users(
+    db: Session = Depends(get_db),
+    current_user: models.Utilisateur = Depends(get_current_user)
+):
     db_agents = db.query(models.Utilisateur).all()
-    if  not db_agents:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Aucun agent trouvé")
+    if not db_agents:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Aucun agent trouvé")
     return db_agents
 
 #Recuperer un utilisateur par id
 @router.get("/{id}",response_model=schemas.UtilisateurResponse)
-def get_user_by_id(id : str, db : Session = Depends(get_db)):
+def get_user_by_id(
+    id: str,
+    db: Session = Depends(get_db),
+    current_user: models.Utilisateur = Depends(get_current_user)
+):
     got_user = db.query(models.Utilisateur).filter(models.Utilisateur.id_user == id).first()
     if not got_user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="Utilisateur introuvable")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Utilisateur introuvable")
     return got_user
 
 #Créer un utilisateur 
 @router.post("",response_model=schemas.UtilisateurResponse)
-def create_user(request : schemas.UtilisateurCreate,db : Session = Depends(get_db)):
-    new_user = models.Utilisateur(**request.model_dump())
-    if request.role == "agent" :
-        admin = db.query(models.Utilisateur).filter(new_user.id_admin == models.Utilisateur.id_admin)
-        if not admin :
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="Cet admin n'existe pas")
+def create_user(request: schemas.UtilisateurCreate, db: Session = Depends(get_db)):
+    if request.role == schemas.RoleEnum.agent:
+        admin = db.query(models.Utilisateur).filter(models.Utilisateur.id_user == request.id_admin).first()
+        if not admin:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Cet admin n'existe pas")
+
+    hashed_password = hash_password(request.mot_de_passe)
+    new_user = models.Utilisateur(
+        id_user=request.id_user,
+        nom=request.nom,
+        prenom=request.prenom,
+        mot_de_passe=hashed_password,
+        role=request.role,
+        id_admin=request.id_admin,
+    )
     db.add(new_user)
     db.commit()
     db.refresh(new_user)

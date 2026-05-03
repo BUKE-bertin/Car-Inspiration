@@ -6,12 +6,6 @@ import schemas
 from sqlalchemy.orm import Session
 from typing import List
 
-
-
-
-
-
-
 router = APIRouter(prefix="/api/clients",tags=["clients"])
 
 
