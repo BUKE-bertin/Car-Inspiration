@@ -58,6 +58,10 @@ class Token(BaseModel):
     class Config:
         orm_mode = True
 
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
 # ============ CLIENT ============
 
 class ClientCreate(BaseModel):
