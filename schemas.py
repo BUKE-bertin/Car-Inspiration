@@ -97,6 +97,17 @@ class VehiculeCreate(BaseModel):
     prix_par_jour: float = Field(..., gt=0)
     status: str | Optional[StatusVehiculeEnum] = "disponible"
 
+class VehiculeResponse(BaseModel):
+    id_vehicule: str
+    marque: str
+    modele: str
+    carburant: str
+    prix_par_jour: float
+    status: str
+
+    class Config:
+        from_attributes = True
+
 # ============ RESERVATION ============
 
 class ReservationCreate(BaseModel):
@@ -109,12 +120,33 @@ class ReservationCreate(BaseModel):
     id_vehicule: str = Field(..., max_length=50)
     id_user: str = Field(..., max_length=50)
 
+class ReservationResponse(BaseModel):
+    id_reservation: str
+    date_debut: date
+    date_fin: date
+    date_reservation: date
+    montant_total: float
+    id_client: str
+    id_vehicule: str
+    id_user: str
+
+    class Config:
+        from_attributes = True
+
 # ============ PAIEMENT ============
 
 class PaiementCreate(BaseModel):
     id_paiement: str = Field(..., max_length=50)
     mode_paiement: Optional[ModePaiementEnum] = ModePaiementEnum.carte
     id_reservation: str = Field(..., max_length=50)
+
+class PaiementResponse(BaseModel):
+    id_paiement: str
+    mode_paiement: str
+    id_reservation: str
+
+    class Config:
+        from_attributes = True
 
 # ============ RETOUR ============
 
@@ -124,3 +156,13 @@ class RetourCreate(BaseModel):
     etat_voiture: EtatVoitureEnum
     frais_supplementaire: Optional[float] = Field(0, ge=0)
     id_reservation: str = Field(..., max_length=50)
+
+class RetourResponse(BaseModel):
+    id_retour: str
+    date_retour: date
+    etat_voiture: str
+    frais_supplementaire: float
+    id_reservation: str
+
+    class Config:
+        from_attributes = True
